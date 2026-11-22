@@ -1,101 +1,168 @@
-import { useState, useEffect } from "react";
-import { Eye, Menu, X } from "lucide-react";
-import logo from "../assets/logo.svg";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { SITE_META } from "../data/portfolioData";
 
 export default function Navbar({ links }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
 
   useEffect(() => {
-    const sections = links.map((l) => l.href.replace("#", ""));
+    const sectionIds = links.map((link) => link.href.replace("#", ""));
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
         });
       },
-      { rootMargin: "-40% 0px -55% 0px" }
+      { rootMargin: "-35% 0px -55% 0px" }
     );
-    sections.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
+
+    sectionIds.forEach((id) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
     });
+
     return () => observer.disconnect();
   }, [links]);
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   return (
-    <nav className="fixed inset-x-0 top-4 z-50 px-4">
-      <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/10 bg-[#0b2f3a]/80 px-6 py-3 backdrop-blur-xl">
-        <a className="flex items-center gap-3" href="#top">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/85 backdrop-blur-md">
+      <a
+        href="#main-heading"
+        className="visually-hidden fixed left-4 top-3 z-50 rounded-md bg-ink-primary px-3 py-2 text-sm font-medium text-canvas"
+      >
+        Skip to main content
+      </a>
+
+      <nav
+        aria-label="Primary"
+        className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-6"
+      >
+        <a
+          href="#top"
+          className="inline-flex items-center gap-3 rounded-md py-1 text-ink-primary transition-colors hover:text-white"
+        >
           <img
-            src={logo}
-            alt="Logo"
-            className="w-[40px] h-[40px] rounded-[8px]"
+            src="/brand-mark.svg"
+            alt="Ayoub Kaddioui"
+            width="32"
+            height="32"
+            className="h-8 w-8 shrink-0 rounded-md"
           />
-          <div className="leading-tight">
-            <p className="text-sm font-semibold text-white">Ayoub Kaddioui</p>
-            <p className="text-xs text-slate-300">Élève-ingénieur</p>
-          </div>
+          <span className="flex flex-col leading-none">
+            <span className="text-sm font-semibold tracking-tight text-ink-primary">
+              {SITE_META.name}
+            </span>
+            <span className="mt-1 font-mono text-[11px] text-ink-muted">
+              {SITE_META.domain}
+            </span>
+          </span>
         </a>
-        <div className="hidden items-center gap-5 text-sm text-slate-300 lg:flex lg:gap-8">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              className={`transition hover:text-white ${
-                activeSection === link.href.replace("#", "")
-                  ? "text-[#f2c261] font-semibold"
-                  : ""
-              }`}
-              href={link.href}
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-        <div className="flex items-center gap-3">
+
+        <ul className="hidden items-center gap-1 md:flex">
+          {links.map((link) => {
+            const id = link.href.replace("#", "");
+            const isActive = activeSection === id;
+            return (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`relative inline-flex items-center rounded-md px-3 py-2 text-sm transition-colors ${
+                    isActive
+                      ? "font-medium text-ink-primary"
+                      : "text-ink-secondary hover:text-ink-primary"
+                  }`}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-3 -bottom-[14px] h-[2px] bg-accent"
+                    />
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="flex items-center gap-2">
           <a
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d79b2e] to-[#f2c261] px-4 py-2 text-xs font-semibold text-[#0b2f3a] shadow-lg shadow-[#d79b2e]/30 transition hover:-translate-y-0.5"
-            href="/CV_final_DevOps.pdf"
+            href={SITE_META.cvUrl}
             target="_blank"
             rel="noopener noreferrer"
+            className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-hairline-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-ink-muted hover:bg-surface-raised"
           >
-            <Eye className="h-4 w-4" />
-            <span className="hidden sm:inline">View CV</span>
-            <span className="sm:hidden">CV</span>
+            <span>View CV</span>
+            <ArrowUpRight
+              aria-hidden="true"
+              className="arrow-shift arrow-shift-ne h-3.5 w-3.5 text-ink-secondary transition-colors group-hover:text-ink-primary"
+            />
           </a>
+
           <button
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-200 transition hover:text-white lg:hidden"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
+            type="button"
+            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-md border border-hairline bg-surface text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink-primary md:hidden"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            aria-label="Navigation menu"
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? (
+              <X aria-hidden="true" className="h-4 w-4" />
+            ) : (
+              <Menu aria-hidden="true" className="h-4 w-4" />
+            )}
           </button>
         </div>
-      </div>
+      </nav>
 
-      {/* Mobile menu */}
-      <div
-        className={`mx-auto mt-2 max-w-6xl overflow-hidden rounded-2xl border border-white/10 bg-[#0b2f3a]/95 backdrop-blur-xl transition-all duration-300 lg:hidden ${
-          menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0 border-transparent"
-        }`}
-      >
-        <div className="flex flex-col gap-1 p-4">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              className={`rounded-xl px-4 py-3 text-sm transition hover:bg-white/10 ${
-                activeSection === link.href.replace("#", "")
-                  ? "text-[#f2c261] font-semibold bg-white/5"
-                  : "text-slate-200"
-              }`}
-              href={link.href}
-              onClick={() => setMenuOpen(false)}
-            >
-              {link.label}
-            </a>
-          ))}
+      {menuOpen && (
+        <div
+          id="mobile-navigation"
+          className="border-t border-hairline bg-canvas/95 px-5 py-3 backdrop-blur-md md:hidden"
+        >
+          <ul className="mx-auto flex max-w-5xl flex-col gap-1">
+            {links.map((link) => {
+              const id = link.href.replace("#", "");
+              const isActive = activeSection === id;
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm transition-colors ${
+                      isActive
+                        ? "bg-surface font-medium text-ink-primary"
+                        : "text-ink-secondary hover:bg-surface/60 hover:text-ink-primary"
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    {isActive && (
+                      <span className="font-mono text-[11px] text-accent">
+                        active
+                      </span>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      </div>
-    </nav>
+      )}
+    </header>
   );
 }

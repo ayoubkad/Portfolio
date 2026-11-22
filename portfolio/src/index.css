@@ -1,18 +1,32 @@
-@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: dark;
-  --accent: 215 155 46;
-  --accent-secondary: 27 107 127;
+  --bg-canvas: #090b0e;
+  --bg-surface: #10141a;
+  --bg-surface-raised: #151b23;
+  --border-hairline: #1e2530;
+  --border-strong: #2e3949;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #7c8ea3;
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.12);
+  --danger: #f87171;
+  --success: #4ade80;
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  scroll-padding-top: 84px;
+  background-color: var(--bg-canvas);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 * {
@@ -20,40 +34,272 @@ html {
 }
 
 body {
-  @apply bg-slate-950 text-slate-100 antialiased;
-  font-family: "Manrope", system-ui, sans-serif;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  font-family: "Chakra Petch", system-ui, sans-serif;
-}
-
-.glass-panel {
-  @apply bg-white/5 border border-white/10 backdrop-blur-xl shadow-soft;
-}
-
-.glass-pill {
-  @apply bg-white/10 border border-white/10 backdrop-blur-md;
-}
-
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 700ms ease, transform 700ms ease;
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: rgba(215, 155, 46, 0.4);
+  background: rgba(96, 165, 250, 0.28);
+  color: #f8fafc;
 }
 
-input[type="range"] {
-  accent-color: rgb(59 130 246);
+/* Accessible focus outlines across all interactive controls */
+:where(a:any-link, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
+/* Visually hidden utility (reveals on focus-within / active for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Preserved for SmartTijara legal pages (src/legal.css imports src/index.css) */
+.glass-panel {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.55);
+}
+
+/* Once-only entrance choreography (opt-in only when reduced motion is not preferred) */
+.reveal {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    translate: 0 12px;
+    transition:
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      translate 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Tactile directional micro-shift on arrows */
+.arrow-shift {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .arrow-shift-right,
+  .group:focus-visible .arrow-shift-right {
+    transform: translateX(3px);
+  }
+
+  .group:hover .arrow-shift-ne,
+  .group:focus-visible .arrow-shift-ne {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Subtle pointer-tracked border light for project cards */
+.spotlight-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.spotlight-card:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-raised);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      260px circle at var(--mx, -400px) var(--my, -400px),
+      rgba(96, 165, 250, 0.45),
+      transparent 65%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Accessible tab underline indicator (never color alone; survives Forced Colors Mode) */
+.arch-tab {
+  position: relative;
+  color: var(--text-secondary);
+  transition: color 180ms ease;
+}
+
+.arch-tab:hover {
+  color: var(--text-primary);
+}
+
+.arch-tab[aria-selected="true"] {
+  color: var(--text-primary);
+}
+
+.arch-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  border-block-end: 2px solid var(--accent);
+}
+
+@media (forced-colors: active) {
+  .arch-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Native <dialog> modal drawer/sheet with top-layer transitions & scroll containment */
+dialog.project-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(680px, calc(100vw - 2rem));
+  max-height: min(86dvh, 820px);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.project-dialog {
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+dialog.project-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.project-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.project-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.project-dialog[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.project-dialog[open]:where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.project-dialog[open]:where(:not([data-closing])) {
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+}
+
+dialog.project-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(4, 6, 9, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.project-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(4, 6, 9, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  dialog.project-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(4, 6, 9, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.project-dialog,
+  dialog.project-dialog::backdrop {
+    transition-duration: 100ms;
+  }
+}
+
+/* Form controls: >= 16px prevents iOS zoom, accessible 3:1+ borders & :user-invalid */
+.field-input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  width: 100%;
+  min-height: 46px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background-color: #0b0e13;
+  padding: 0.6875rem 0.875rem;
+  color: var(--text-primary);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.field-input::placeholder {
+  color: #64748b;
+}
+
+.field-input:hover {
+  border-color: #475569;
+}
+
+.field-input:focus-visible {
+  border-color: var(--accent);
+}
+
+.field-input:is(:user-invalid, .user-invalid-fallback),
+.field-input[aria-invalid="true"] {
+  border-color: var(--danger);
 }

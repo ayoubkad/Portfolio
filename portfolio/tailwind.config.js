@@ -3,27 +3,24 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      colors: {
+        canvas: "#090B0E",
+        surface: "#10141A",
+        "surface-raised": "#151B23",
+        hairline: "#1E2530",
+        "hairline-strong": "#2E3949",
+        accent: "#60A5FA",
+        "accent-hover": "#7DB6FB",
+        "ink-primary": "#F1F5F9",
+        "ink-secondary": "#94A3B8",
+        "ink-muted": "#7C8EA3",
+      },
       fontFamily: {
-        display: ["\"Chakra Petch\"", "system-ui", "sans-serif"],
-        body: ["\"Manrope\"", "system-ui", "sans-serif"],
+        sans: ['"Inter"', "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 45px rgba(59, 130, 246, 0.35)",
-        soft: "0 20px 60px rgba(15, 23, 42, 0.55)",
-      },
-      keyframes: {
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(24px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-10px)" },
-        },
-      },
-      animation: {
-        "fade-up": "fade-up 0.8s ease-out both",
-        float: "float 8s ease-in-out infinite",
+        soft: "0 20px 60px rgba(0, 0, 0, 0.45)",
       },
     },
   },

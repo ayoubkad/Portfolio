@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import About from "./components/About";
+import ArchitecturalGrid from "./components/ArchitecturalGrid";
 import Contact from "./components/Contact";
 import Experience from "./components/Experience";
 import Footer from "./components/Footer";
@@ -8,14 +9,7 @@ import Navbar from "./components/Navbar";
 import Projects from "./components/Projects";
 import ScrollToTop from "./components/ScrollToTop";
 import TechStack from "./components/TechStack";
-
-const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#stack", label: "Tech Stack" },
-  { href: "#projects", label: "Projects" },
-  { href: "#contact", label: "Contact" },
-];
+import { NAV_LINKS } from "./data/portfolioData";
 
 export default function App() {
   useEffect(() => {
@@ -38,25 +32,19 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
     );
 
     elements.forEach((element) => observer.observe(element));
-
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#082a33] text-slate-100">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 right-0 h-80 w-80 rounded-full bg-[#d79b2e]/20 blur-3xl" />
-        <div className="absolute bottom-0 left-0 h-96 w-96 rounded-full bg-[#1b6b7f]/30 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(215,155,46,0.12),_transparent_55%)]" />
-        <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:48px_48px]" />
-      </div>
+    <div className="relative min-h-screen bg-canvas text-ink-primary">
+      <ArchitecturalGrid />
 
       <div className="relative z-10">
-        <Navbar links={navLinks} />
+        <Navbar links={NAV_LINKS} />
         <main>
           <Hero />
           <About />
@@ -67,6 +55,7 @@ export default function App() {
         </main>
         <Footer />
       </div>
+
       <ScrollToTop />
     </div>
   );

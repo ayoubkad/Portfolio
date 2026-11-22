@@ -1,138 +1,200 @@
-import { ArrowUpRight, Github } from "lucide-react";
-
-const projects = [
-  {
-    title: "SmartTijara",
-    period: "2026 – Present",
-    description:
-      "Dockerized multi-service AI commerce platform. FastAPI AI services, an API gateway, and background workers handle WhatsApp and Instagram webhook integrations. CI and DevSecOps checks run in GitHub Actions with CodeQL and Qodana. Inter-service retry handling was improved, and multilingual catalog retrieval was evaluated on a fixed 102-query offline benchmark.",
-    tags: [
-      "Docker",
-      "FastAPI",
-      "API Gateway",
-      "GitHub Actions",
-      "CodeQL",
-      "Qodana",
-      "Evolution API",
-      "Gemini",
-    ],
-    github: "https://github.com/ayoubkad/SmartTijara.git",
-    demo: null,
-  },
-  {
-    title: "Custom In-Memory Database Engine",
-    period: "2025 – 2026",
-    description:
-      "In-memory storage engine in C with hash tables, binary search trees, binary disk persistence, and undo/redo recovery. GitHub Actions and CMake provide repeatable builds and automated regression checks.",
-    tags: ["C", "CMake", "GitHub Actions", "Linux", "Hash Tables", "BST"],
-    github: "https://github.com/ayoubkad/Mini-Database.git",
-    demo: null,
-  },
-  {
-    title: "E-Wallet Backend",
-    period: "2026 – Present",
-    description:
-      "Account and transaction services with monetary validation, ledger modeling, and idempotency patterns for reliable request processing.",
-    tags: ["Java", "Spring Boot", "JPA/Hibernate", "REST APIs", "SQL"],
-    github: null,
-    demo: null,
-  },
-  {
-    title: "TURATH.ai",
-    period: "2025 – 2026",
-    description:
-      "Dataset-preparation and LoRA/DoRA fine-tuning workflows for LLaMA 3.1, alongside two-stage RAG retrieval and re-ranking services.",
-    tags: ["Python", "LLaMA 3.1", "MLX", "FastAPI", "Hugging Face", "ChromaDB"],
-    github: "https://github.com/yosayman/TURATH.ai.git",
-    demo: null,
-  },
-  {
-    title: "Decentralized Library DApp",
-    period: null,
-    description:
-      "Decentralized library application on Ethereum featuring role management, a reputation system, 7-day borrowing logic, and book covers hosted on IPFS.",
-    tags: ["React", "Solidity", "Ethereum", "IPFS", "Truffle"],
-    github: "https://github.com/ayoubkad/ApplicationeDcentraliser.git",
-    demo: null,
-  },
-];
+import { useMemo, useState } from "react";
+import { ArrowUpRight, Github, SlidersHorizontal } from "lucide-react";
+import { PROJECT_CATEGORIES, PROJECTS } from "../data/portfolioData";
+import ProjectDialog from "./ProjectDialog";
 
 export default function Projects() {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [selectedProject, setSelectedProject] = useState(null);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { All: PROJECTS.length };
+    PROJECT_CATEGORIES.slice(1).forEach((category) => {
+      counts[category] = PROJECTS.filter((project) =>
+        project.categories.includes(category)
+      ).length;
+    });
+    return counts;
+  }, []);
+
+  const filteredProjects = useMemo(() => {
+    if (activeCategory === "All") return PROJECTS;
+    return PROJECTS.filter((project) =>
+      project.categories.includes(activeCategory)
+    );
+  }, [activeCategory]);
+
+  const handleCardPointerMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty(
+      "--mx",
+      `${event.clientX - rect.left}px`
+    );
+    event.currentTarget.style.setProperty(
+      "--my",
+      `${event.clientY - rect.top}px`
+    );
+  };
+
   return (
-    <section id="projects" className="scroll-mt-24 py-20">
-      <div className="mx-auto max-w-6xl px-6">
+    <section
+      id="projects"
+      className="scroll-mt-20 border-b border-hairline py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-5xl px-5 sm:px-6">
         <div className="reveal max-w-2xl" data-reveal>
-          <p className="text-xs uppercase tracking-[0.3em] text-slate-300">
-            Projects
+          <p className="font-mono text-xs text-ink-muted">
+            <span className="text-accent">04</span> / Selected Projects
           </p>
-          <h2 className="mt-4 text-3xl font-semibold text-white sm:text-4xl">
-            Selected engineering projects in DevOps, backend, and applied AI.
+          <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+            Systems built across backend architecture, DevOps, and applied AI.
           </h2>
         </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {projects.map((project, index) => (
-            <article
-              key={project.title}
-              className="reveal group flex h-full flex-col rounded-3xl border border-white/10 bg-[#0f3e4c]/70 p-6 transition duration-300 hover:-translate-y-1 hover:border-[#f2c261]/50"
-              data-reveal
-              style={{ transitionDelay: `${index * 80}ms` }}
-            >
-              <div className="flex-1">
-                <div className="mb-4 h-1 w-10 rounded-full bg-gradient-to-r from-[#d79b2e] to-[#f2c261]" />
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="text-xl font-semibold text-white">
-                    {project.title}
-                  </h3>
-                  {project.period ? (
-                    <p className="shrink-0 text-xs uppercase tracking-[0.2em] text-[#f2c261]">
-                      {project.period}
-                    </p>
-                  ) : null}
-                </div>
-                <p className="mt-3 text-sm text-slate-200">
-                  {project.description}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200"
-                    >
-                      {tag}
+
+        {/* Category filter bar */}
+        <div
+          role="group"
+          aria-label="Filter projects by discipline"
+          className="mt-7 flex flex-wrap gap-2"
+        >
+          {PROJECT_CATEGORIES.map((category) => {
+            const isActive = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActiveCategory(category)}
+                className={`inline-flex min-h-[38px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  isActive
+                    ? "border-accent bg-accent/10 text-ink-primary"
+                    : "border-hairline bg-surface text-ink-secondary hover:border-hairline-strong hover:text-ink-primary"
+                }`}
+              >
+                <span>{category}</span>
+                <span
+                  className={`font-mono text-[11px] tabular-nums ${
+                    isActive ? "text-accent" : "text-ink-muted"
+                  }`}
+                >
+                  {categoryCounts[category]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {filteredProjects.map((project, index) => {
+            const isFeaturedWide =
+              activeCategory === "All" &&
+              filteredProjects.length % 2 === 1 &&
+              index === 0;
+
+            return (
+              <article
+                key={project.id}
+                onPointerMove={handleCardPointerMove}
+                className={`spotlight-card flex h-full flex-col justify-between rounded-xl p-6 ${
+                  isFeaturedWide ? "md:col-span-2" : ""
+                }`}
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline/80 pb-3.5">
+                    <span className="font-mono text-[11px] text-accent">
+                      {project.primaryCategory}
                     </span>
-                  ))}
+                    <span className="font-mono text-xs tabular-nums text-ink-muted">
+                      {project.period}
+                    </span>
+                  </div>
+
+                  <div
+                    className={
+                      isFeaturedWide
+                        ? "mt-4 grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-start"
+                        : "mt-4"
+                    }
+                  >
+                    <div>
+                      <h3 className="text-lg font-semibold tracking-tight text-ink-primary">
+                        {project.title}
+                      </h3>
+                      <p className="mt-1 font-mono text-xs text-ink-muted">
+                        {project.subtitle}
+                      </p>
+                      <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                        {project.summary}
+                      </p>
+                    </div>
+
+                    <div className={isFeaturedWide ? "md:pt-1" : "mt-5"}>
+                      {isFeaturedWide && (
+                        <p className="mb-2.5 font-mono text-[11px] text-ink-muted">
+                          Core Stack
+                        </p>
+                      )}
+                      <ul className="flex flex-wrap gap-1.5">
+                        {project.tags.map((tag) => (
+                          <li
+                            key={tag}
+                            className="rounded border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-secondary"
+                          >
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              {project.github || project.demo ? (
-                <div className="mt-6 flex items-center gap-4 text-sm">
-                  {project.github ? (
-                    <a
-                      className="inline-flex items-center gap-2 font-semibold text-[#f2c261] transition hover:text-[#ffd98a]"
-                      href={project.github}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Github className="h-4 w-4" />
-                      GitHub
-                    </a>
-                  ) : null}
-                  {project.demo ? (
-                    <a
-                      className="inline-flex items-center gap-2 font-semibold text-slate-100 transition hover:text-white"
-                      href={project.demo}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Live Demo
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  ) : null}
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline/80 pt-4 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(project)}
+                    aria-label={`Inspect architecture for ${project.title}`}
+                    className="group inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-hairline-strong bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors hover:border-accent/60 hover:bg-surface-raised"
+                  >
+                    <SlidersHorizontal
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-accent"
+                    />
+                    <span>Architecture</span>
+                  </button>
+
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${
+                      project.githubStatus === "placeholder"
+                        ? "GitHub profile for"
+                        : "Source code on GitHub for"
+                    } ${project.title}`}
+                    className="group inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs text-ink-secondary transition-colors hover:text-ink-primary"
+                  >
+                    <Github aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>
+                      {project.githubStatus === "placeholder"
+                        ? project.githubLabel || "GitHub (Private)"
+                        : "GitHub"}
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="arrow-shift arrow-shift-ne h-3.5 w-3.5 text-ink-muted group-hover:text-ink-primary"
+                    />
+                  </a>
                 </div>
-              ) : null}
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
+
+      <ProjectDialog
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 }

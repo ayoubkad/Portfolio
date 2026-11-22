@@ -1,62 +1,56 @@
-import { Box, Database, Server, ShieldCheck } from "lucide-react";
-
-const stack = [
-  {
-    name: "Containers & Systems",
-    detail: "Docker, Linux, Bash, Cloudflare Tunnels, Blackfire, and Git.",
-    icon: Box,
-  },
-  {
-    name: "CI & DevSecOps",
-    detail: "GitHub Actions, CodeQL, automated builds, and regression tests.",
-    icon: ShieldCheck,
-  },
-  {
-    name: "Backend & APIs",
-    detail:
-      "Python/FastAPI, Java/Spring Boot, Go, REST APIs, API gateways, workers, and webhooks.",
-    icon: Server,
-  },
-  {
-    name: "Data & Foundations",
-    detail:
-      "PostgreSQL, Supabase, ChromaDB, SQL, C/C++, data structures, and Agile/Scrum.",
-    icon: Database,
-  },
-];
+import { TECH_STACK } from "../data/portfolioData";
 
 export default function TechStack() {
   return (
-    <section id="stack" className="scroll-mt-24 py-20">
-      <div className="mx-auto max-w-6xl px-6">
+    <section
+      id="stack"
+      className="scroll-mt-20 border-b border-hairline py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-5xl px-5 sm:px-6">
         <div className="reveal max-w-2xl" data-reveal>
-          <p className="text-xs uppercase tracking-[0.3em] text-slate-300">
-            Tech Stack
+          <p className="font-mono text-xs text-ink-muted">
+            <span className="text-accent">03</span> / Tech Stack
           </p>
-          <h2 className="mt-4 text-3xl font-semibold text-white sm:text-4xl">
-            Tools I use for containers, CI, APIs, and data.
+          <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+            Balanced tooling across backend code, delivery pipelines, and data.
           </h2>
         </div>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {stack.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.name}
-                className="reveal group rounded-3xl border border-white/10 bg-white/5 p-6 transition duration-300 hover:border-[#f2c261]/50 hover:bg-white/10"
-                data-reveal
-                style={{ transitionDelay: `${index * 70}ms` }}
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0b2f3a] text-[#f2c261] shadow-lg shadow-[#0b2f3a]/50">
-                  <Icon className="h-6 w-6" />
-                </div>
-                <h3 className="mt-5 text-lg font-semibold text-white">
-                  {item.name}
+
+        <div
+          className="reveal mt-10 grid grid-cols-1 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface lg:grid-cols-3 lg:divide-x lg:divide-y-0"
+          data-reveal
+        >
+          {TECH_STACK.map((column) => (
+            <div key={column.category} className="flex flex-col p-6">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-semibold tracking-tight text-ink-primary">
+                  {column.category}
                 </h3>
-                <p className="mt-2 text-sm text-slate-200">{item.detail}</p>
+                <span className="font-mono text-xs tabular-nums text-ink-muted">
+                  {column.index}
+                </span>
               </div>
-            );
-          })}
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                {column.focus}
+              </p>
+
+              <ul className="mt-5 divide-y divide-hairline/70 border-t border-hairline">
+                {column.items.map((item) => (
+                  <li
+                    key={item.name}
+                    className="flex items-baseline justify-between gap-2 py-2.5"
+                  >
+                    <span className="shrink-0 font-mono text-xs font-medium text-ink-primary">
+                      {item.name}
+                    </span>
+                    <span className="truncate text-right text-[11px] text-ink-muted">
+                      {item.note}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </section>

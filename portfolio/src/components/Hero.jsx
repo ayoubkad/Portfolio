@@ -1,148 +1,126 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ShieldCheck, Sparkles } from "lucide-react";
-import AvailabilityBadge from "./AvailabilityBadge";
+import { ArrowRight, ArrowUpRight, Github, Linkedin } from "lucide-react";
+import { PROJECTS, SITE_META } from "../data/portfolioData";
 
-function AnimatedCounter({ end, suffix = "", duration = 2000 }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started.current) {
-          started.current = true;
-          const start = performance.now();
-          const step = (now) => {
-            const progress = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            setCount(Math.floor(eased * end));
-            if (progress < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        }
-      },
-      { threshold: 0.5 }
-    );
-    if (el) observer.observe(el);
-    return () => observer.disconnect();
-  }, [end, duration]);
-
-  return <span ref={ref}>{count}{suffix}</span>;
-}
+const heroSpecs = [
+  {
+    value: String(PROJECTS.length),
+    label: "Projects",
+    sublabel: "Backend, DevOps & AI",
+  },
+  {
+    value: "PFA 2026",
+    label: "Internship Track",
+    sublabel: "SWE · Backend · DevOps",
+  },
+  {
+    value: "FST Errachidia",
+    label: "Ingénieur d'État",
+    sublabel: "Computer Engineering · 2025–2028",
+  },
+  {
+    value: "Morocco",
+    label: "Oued Zem",
+    sublabel: "Open to internships nationwide",
+  },
+];
 
 export default function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pb-16 pt-28">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <div className="space-y-6">
-          <div
-            className="reveal inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.3em] text-slate-300"
-            data-reveal
-          >
-            <Sparkles className="h-4 w-4 text-[#f2c261]" />
-            DevOps · Cloud · Platform
-          </div>
-          <div className="reveal" data-reveal>
-            <AvailabilityBadge />
-          </div>
-          <h1
-            className="reveal text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl"
-            data-reveal
-          >
-            Hi, I'm Ayoub Kaddioui,
-            <span className="block text-[#f2c261]">
-              DevOps, Cloud & Platform Engineering.
-            </span>
-          </h1>
-          <p className="reveal text-lg text-slate-200" data-reveal>
-            Computer engineering student at FST Errachidia, preparing an
-            Ingénieur d'État degree and seeking a PFA internship. I ship
-            Dockerized services, automate CI and DevSecOps checks, and build
-            APIs with FastAPI and Spring Boot.
+    <section
+      id="top"
+      className="relative border-b border-hairline pb-16 pt-14 sm:pb-20 sm:pt-20 lg:pt-24"
+    >
+      <div className="mx-auto max-w-5xl px-5 sm:px-6">
+        <div className="max-w-3xl">
+          <p className="font-mono text-xs tracking-wide text-accent">
+            Software Engineering · DevOps · Systems
           </p>
-          <div className="reveal flex flex-wrap items-center gap-4" data-reveal>
+
+          <h1
+            id="main-heading"
+            tabIndex={-1}
+            className="mt-5 text-3xl font-semibold leading-[1.1] tracking-[-0.035em] text-ink-primary outline-none sm:text-5xl lg:text-[3.35rem]"
+          >
+            Ayoub Kaddioui — Building reliable backend systems and automated
+            delivery pipelines.
+          </h1>
+
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-[1.0625rem]">
+            Computer Engineering student (
+            <span lang="fr">Élève-ingénieur d&apos;État</span>) at FST
+            Errachidia, seeking a PFA internship in Morocco across Software
+            Engineering, Backend, and DevOps.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d79b2e] to-[#f2c261] px-6 py-3 text-sm font-semibold text-[#0b2f3a] shadow-lg shadow-[#d79b2e]/30 transition hover:-translate-y-0.5"
-              href="/CV_final_DevOps.pdf"
+              href="#projects"
+              className="group inline-flex min-h-[44px] items-center gap-2 rounded-md bg-ink-primary px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-white"
+            >
+              <span>View Projects</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="arrow-shift arrow-shift-right h-4 w-4"
+              />
+            </a>
+
+            <a
+              href={SITE_META.cvUrl}
               target="_blank"
               rel="noopener noreferrer"
+              className="group inline-flex min-h-[44px] items-center gap-2 rounded-md border border-hairline-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink-primary transition-colors hover:border-ink-muted hover:bg-surface-raised"
             >
-              View CV
-              <ArrowUpRight className="h-4 w-4" />
+              <span>View CV</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="arrow-shift arrow-shift-ne h-4 w-4 text-ink-secondary transition-colors group-hover:text-ink-primary"
+              />
             </a>
-            <a
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white/90 transition hover:border-[#f2c261]/60 hover:text-white"
-              href="#projects"
-            >
-              View Projects
-            </a>
-          </div>
-          <div
-            className="reveal grid max-w-xl grid-cols-2 gap-4 text-sm text-slate-300 sm:grid-cols-3"
-            data-reveal
-          >
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-2xl font-semibold text-white">PFA</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-slate-400">
-                Internship
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-2xl font-semibold text-white"><AnimatedCounter end={5} /></p>
-              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-slate-400">
-                Projects
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-2xl font-semibold text-white">FST</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-slate-400">
-                Errachidia
-              </p>
+
+            <div className="ml-0 flex items-center gap-1 sm:ml-2">
+              <a
+                href={SITE_META.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                <Github aria-hidden="true" className="h-4 w-4" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={SITE_META.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                <Linkedin aria-hidden="true" className="h-4 w-4" />
+                <span>LinkedIn</span>
+              </a>
             </div>
           </div>
         </div>
-        <div className="reveal" data-reveal>
-          <div className="relative rounded-3xl border border-white/10 bg-[#0f3e4c]/70 p-6 shadow-xl shadow-[#0b2f3a]/60">
-            <div className="absolute -top-10 right-8 h-24 w-24 rounded-full bg-[#d79b2e]/20 blur-2xl" />
-            <div className="absolute -bottom-10 left-8 h-24 w-24 rounded-full bg-[#1a6a7e]/30 blur-2xl" />
-            <div className="relative space-y-6">
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-300">
-                  My Toolkit
-                </p>
-                <h2 className="mt-3 text-2xl font-semibold text-white">
-                  Docker · GitHub Actions · FastAPI
-                </h2>
-              </div>
-              <div className="space-y-4 text-sm text-slate-200">
-                <p>
-                  I containerize multi-service applications and automate CI and
-                  DevSecOps checks with GitHub Actions, CodeQL, and Qodana.
-                </p>
-                <p>
-                  I also profile application performance, and I build backend
-                  services with FastAPI, Spring Boot, and PostgreSQL.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {["Linux", "Spring Boot", "PostgreSQL"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b2f3a]/70 px-4 py-3 text-xs uppercase tracking-[0.3em] text-slate-200">
-                <ShieldCheck className="h-4 w-4 text-[#f2c261]" />
-                PFA in Morocco
-              </div>
+
+        {/* Architectural specification bar */}
+        <dl className="mt-14 grid grid-cols-1 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface/90 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          {heroSpecs.map((spec, index) => (
+            <div
+              key={spec.label}
+              className={`px-5 py-4 ${
+                index === 1 ? "sm:border-l sm:border-hairline lg:border-l-0" : ""
+              } ${
+                index >= 2 ? "sm:border-t sm:border-hairline lg:border-t-0" : ""
+              } ${index === 3 ? "sm:border-l sm:border-hairline lg:border-l-0" : ""}`}
+            >
+              <dt className="font-mono text-[11px] text-ink-muted">
+                {spec.label}
+              </dt>
+              <dd className="mt-1.5 font-mono text-lg font-medium tabular-nums tracking-tight text-ink-primary">
+                {spec.value}
+              </dd>
+              <p className="mt-1 text-xs text-ink-secondary">{spec.sublabel}</p>
             </div>
-          </div>
-        </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
