@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -65,6 +64,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ type: null, text: "" });
   const [isSending, setIsSending] = useState(false);
+  const [delivery, setDelivery] = useState("unknown");
 
   const [copiedKey, setCopiedKey] = useState(null);
   const [phoneRevealed, setPhoneRevealed] = useState(false);
@@ -93,6 +93,35 @@ export default function Contact() {
   useEffect(() => {
     return () => {
       if (announceTimerRef.current) window.clearTimeout(announceTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+    const timeout = window.setTimeout(() => {
+      if (!cancelled) setDelivery((current) => (current === "unknown" ? "unavailable" : current));
+    }, 4000);
+
+    fetch("/api/contact", {
+      headers: { accept: "application/json" },
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("unavailable");
+        const data = await response.json();
+        if (cancelled) return;
+        setDelivery(data.configured ? "ready" : "unavailable");
+      })
+      .catch((error) => {
+        if (cancelled || error?.name === "AbortError") return;
+        setDelivery("unavailable");
+      });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+      controller.abort();
     };
   }, []);
 
@@ -170,15 +199,8 @@ export default function Contact() {
       return;
     }
 
-    const serviceID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-    if (!serviceID || !templateID || !publicKey) {
-      setStatus({
-        type: "error",
-        text: "Contact form email delivery is not configured in this environment. Use the copy-to-clipboard email channel on the left to reach me directly.",
-      });
+    if (delivery !== "ready") {
+      setDelivery("unavailable");
       return;
     }
 
@@ -186,22 +208,35 @@ export default function Contact() {
     setStatus({ type: null, text: "" });
 
     try {
-      await emailjs.send(
-        serviceID,
-        templateID,
-        {
-          from_name: form.name,
-          to_name: "Ayoub",
-          from_email: form.email,
-          user_name: form.name,
-          user_email: form.email,
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
           name: form.name,
           email: form.email,
           message: form.message,
-          reply_to: form.email,
-        },
-        publicKey
-      );
+          company: form.company,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 503 || data.configured === false) {
+        setDelivery("unavailable");
+        return;
+      }
+
+      if (!response.ok) {
+        setStatus({
+          type: "error",
+          text:
+            data.error ||
+            "Delivery failed right now. Please copy my email address on the left and send your message directly.",
+        });
+        return;
+      }
 
       setForm({ name: "", email: "", message: "", company: "" });
       setTouched({});
@@ -210,8 +245,7 @@ export default function Contact() {
         type: "success",
         text: "Message delivered. I will reply as soon as possible.",
       });
-    } catch (error) {
-      console.error("EmailJS Error:", error);
+    } catch {
       setStatus({
         type: "error",
         text: "Delivery failed right now. Please copy my email address on the left and send your message directly.",
@@ -238,8 +272,10 @@ export default function Contact() {
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
             Looking for a PFA internship across Software Engineering, Backend,
-            and DevOps / Platform teams. Reach out via the protected direct
-            channels below or send a message through the form.
+            and DevOps / Platform teams.{" "}
+            {delivery === "ready"
+              ? "Reach out via the protected direct channels below or send a message through the form."
+              : "Reach out via the protected direct channels below."}
           </p>
         </div>
 
@@ -393,14 +429,17 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Accessible EmailJS Contact Form */}
+          <div
+            className="reveal rounded-xl border border-hairline bg-surface p-6"
+            data-reveal
+            style={{ transitionDelay: "80ms" }}
+            aria-busy={delivery === "unknown"}
+          >
+          {delivery === "ready" ? (
           <form
             noValidate
             onSubmit={handleSubmit}
             aria-label="Send a message to Ayoub Kaddioui"
-            className="reveal rounded-xl border border-hairline bg-surface p-6"
-            data-reveal
-            style={{ transitionDelay: "80ms" }}
           >
             {/* Anti-spam honeypot hidden from assistive tech and focus */}
             <div className="visually-hidden" aria-hidden="true">
@@ -561,6 +600,31 @@ export default function Contact() {
               {isSending ? "Sending message..." : "Send message"}
             </button>
           </form>
+          ) : (
+            <div>
+              <p className="font-mono text-xs text-accent">Direct email</p>
+              <h3 className="mt-3 text-lg font-semibold tracking-tight text-ink-primary">
+                {delivery === "unknown"
+                  ? "Checking message delivery…"
+                  : "Send a message from your mail app."}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                {delivery === "unknown"
+                  ? "One moment while this page checks whether the contact form can deliver email."
+                  : "The on-site form stays closed until email delivery is configured for this deployment. Copy the address on the left, or open a draft addressed to me."}
+              </p>
+              {delivery === "unavailable" && (
+                <a
+                  href={`mailto:${directEmail}?subject=${encodeURIComponent("PFA internship — portfolio inquiry")}`}
+                  className="mt-6 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md bg-ink-primary px-4 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-white"
+                >
+                  <Mail aria-hidden="true" className="h-4 w-4" />
+                <span>Open mail app</span>
+              </a>
+              )}
+            </div>
+          )}
+          </div>
         </div>
       </div>
     </section>

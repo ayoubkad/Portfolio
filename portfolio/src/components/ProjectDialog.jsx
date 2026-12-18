@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef } from "react";
-import { ArrowUpRight, Github, Layers, Scale, X } from "lucide-react";
+import { Layers, Scale, X } from "lucide-react";
+import ProjectSource from "./ProjectSource";
 
 let cachedDisplayTransitionSupport;
 
@@ -153,6 +154,11 @@ export default function ProjectDialog({ project, onClose }) {
             <div>
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
                 <span className="text-accent">{project.primaryCategory}</span>
+                {project.collaboration && (
+                  <span className="rounded border border-hairline-strong bg-canvas px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-ink-secondary">
+                    {project.collaboration}
+                  </span>
+                )}
                 <span aria-hidden="true">/</span>
                 <span className="tabular-nums">{project.period}</span>
               </div>
@@ -236,23 +242,11 @@ export default function ProjectDialog({ project, onClose }) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-canvas/50 px-6 py-4">
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex min-h-[40px] items-center gap-2 rounded-md bg-ink-primary px-4 py-2 text-sm font-medium text-canvas transition-colors hover:bg-white"
-            >
-              <Github aria-hidden="true" className="h-4 w-4" />
-              <span>
-                {project.githubStatus === "placeholder"
-                  ? project.githubLabel || "GitHub Profile (Private Repo)"
-                  : "View Source on GitHub"}
-              </span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="arrow-shift arrow-shift-ne h-4 w-4"
-              />
-            </a>
+            <ProjectSource
+              project={project}
+              variant="button"
+              onPrivateClick={closeWithTransition}
+            />
 
             <button
               type="button"

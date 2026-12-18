@@ -1,31 +1,96 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { SITE_META } from "../data/portfolioData";
 
 export default function Navbar({ links }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const pinnedSection = useRef("");
+  const pinSection = useRef(() => {});
 
   useEffect(() => {
     const sectionIds = links.map((link) => link.href.replace("#", ""));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-35% 0px -55% 0px" }
-    );
+    let frame = 0;
+    let pinTimer = 0;
 
-    sectionIds.forEach((id) => {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    });
+    // Anchor targets rest at scroll-padding + scroll-margin, not under the nav.
+    const activationLine = () => {
+      const padding =
+        parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const sample = document.getElementById(sectionIds[0]);
+      const margin = sample ? parseFloat(getComputedStyle(sample).scrollMarginTop) || 0 : 0;
+      return padding + margin + 24;
+    };
 
-    return () => observer.disconnect();
+    const sectionFromScroll = () => {
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48;
+      if (nearBottom) return sectionIds[sectionIds.length - 1] || "";
+
+      const line = activationLine();
+      let current = "";
+      for (const id of sectionIds) {
+        const element = document.getElementById(id);
+        if (!element) continue;
+        if (element.getBoundingClientRect().top <= line) current = id;
+      }
+      return current;
+    };
+
+    const updateFromScroll = () => {
+      frame = 0;
+      const pinned = pinnedSection.current;
+      if (pinned) {
+        const target = document.getElementById(pinned);
+        const arrived = target && target.getBoundingClientRect().top <= activationLine();
+        if (!arrived) {
+          setActiveSection(pinned);
+          return;
+        }
+        pinnedSection.current = "";
+        window.clearTimeout(pinTimer);
+      }
+      setActiveSection(sectionFromScroll());
+    };
+
+    const requestUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateFromScroll);
+    };
+
+    updateFromScroll();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("scrollend", requestUpdate);
+    window.addEventListener("hashchange", requestUpdate);
+    window.addEventListener("resize", requestUpdate);
+
+    pinSection.current = (id) => {
+      pinnedSection.current = id;
+      setActiveSection(id);
+      window.clearTimeout(pinTimer);
+      pinTimer = window.setTimeout(() => {
+        pinnedSection.current = "";
+        requestUpdate();
+      }, 2500);
+    };
+
+    return () => {
+      pinSection.current = () => {};
+      if (frame) window.cancelAnimationFrame(frame);
+      window.clearTimeout(pinTimer);
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("scrollend", requestUpdate);
+      window.removeEventListener("hashchange", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+    };
   }, [links]);
+
+  const selectSection = (id) => {
+    pinSection.current(id);
+    setActiveSection(id);
+    setMenuOpen(false);
+  };
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -79,7 +144,8 @@ export default function Navbar({ links }) {
                 <a
                   href={link.href}
                   aria-current={isActive ? "location" : undefined}
-                  className={`relative inline-flex items-center rounded-md px-3 py-2 text-sm transition-colors ${
+                  onClick={() => selectSection(id)}
+                  className={`relative inline-flex items-center rounded-md px-3 py-2 text-sm transition-colors duration-75 ${
                     isActive
                       ? "font-medium text-ink-primary"
                       : "text-ink-secondary hover:text-ink-primary"
@@ -89,7 +155,7 @@ export default function Navbar({ links }) {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-3 -bottom-[14px] h-[2px] bg-accent"
+                      className="absolute inset-x-3 -bottom-[14px] h-0.5 bg-accent"
                     />
                   )}
                 </a>
@@ -143,8 +209,8 @@ export default function Navbar({ links }) {
                   <a
                     href={link.href}
                     aria-current={isActive ? "location" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm transition-colors ${
+                    onClick={() => selectSection(id)}
+                    className={`flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm transition-colors duration-75 ${
                       isActive
                         ? "bg-surface font-medium text-ink-primary"
                         : "text-ink-secondary hover:bg-surface/60 hover:text-ink-primary"

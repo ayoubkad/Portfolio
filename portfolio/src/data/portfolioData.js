@@ -184,6 +184,9 @@ export const TECH_STACK = [
   },
 ];
 
+// `categories` is what the filter chips count. Software Engineering is only
+// applied to backend/product work that is not already DevOps or Applied AI,
+// so that chip is not a duplicate of All.
 export const PROJECT_CATEGORIES = [
   "All",
   "Software Engineering",
@@ -198,7 +201,7 @@ export const PROJECTS = [
     subtitle: "Dockerized Multi-Service AI Commerce Platform",
     period: "2026 – Present",
     primaryCategory: "DevOps & Systems",
-    categories: ["DevOps & Systems", "Software Engineering", "Applied AI"],
+    categories: ["DevOps & Systems", "Applied AI"],
     summary:
       "Multi-service AI commerce platform combining FastAPI AI services, an API gateway, and background workers for WhatsApp and Instagram webhook integrations, with automated GitHub Actions CI, CodeQL, and Qodana checks.",
     tags: [
@@ -229,7 +232,7 @@ export const PROJECTS = [
     subtitle: "C Storage Engine with Binary Persistence & CI",
     period: "2025 – 2026",
     primaryCategory: "DevOps & Systems",
-    categories: ["DevOps & Systems", "Software Engineering"],
+    categories: ["DevOps & Systems"],
     summary:
       "In-memory storage engine written in C implementing hash tables and binary search trees for O(1) to O(log N) operations, binary disk persistence, undo/redo recovery, and automated CMake + GitHub Actions CI.",
     tags: ["C", "CMake", "GitHub Actions", "Linux", "Hash Tables", "BST"],
@@ -255,10 +258,9 @@ export const PROJECTS = [
     summary:
       "Account and transaction backend in Java and Spring Boot featuring strict monetary validation, relational ledger modeling, and idempotency patterns for reliable financial request processing.",
     tags: ["Java", "Spring Boot", "JPA/Hibernate", "REST APIs", "SQL"],
-    // Replace with the direct E-Wallet Backend repository URL once public
-    github: "https://github.com/ayoubkad",
-    githubStatus: "placeholder",
-    githubLabel: "GitHub (On request)",
+    github: null,
+    githubStatus: "private",
+    githubLabel: "Private repo (on request)",
     architectureHighlights: [
       "Structured account and transaction services in Spring Boot and JPA/Hibernate backed by normalized SQL ledger schemas.",
       "Boundary-level monetary validation enforcing precision, non-negative constraints, and valid state transitions before persistence.",
@@ -275,7 +277,8 @@ export const PROJECTS = [
     subtitle: "LLM Fine-Tuning & Two-Stage RAG Pipeline",
     period: "2025 – 2026",
     primaryCategory: "Applied AI",
-    categories: ["Applied AI", "Software Engineering"],
+    categories: ["Applied AI"],
+    collaboration: "Team project",
     summary:
       "Cultural heritage AI system preserving Hassani knowledge through dataset-preparation and LoRA/DoRA fine-tuning workflows for LLaMA 3.1, paired with two-stage ChromaDB retrieval and re-ranking services.",
     tags: ["Python", "LLaMA 3.1", "MLX", "FastAPI", "Hugging Face", "ChromaDB"],

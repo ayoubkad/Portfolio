@@ -117,7 +117,7 @@ export default function Hero() {
               <dd className="mt-1.5 font-mono text-lg font-medium tabular-nums tracking-tight text-ink-primary">
                 {spec.value}
               </dd>
-              <p className="mt-1 text-xs text-ink-secondary">{spec.sublabel}</p>
+              <dd className="mt-1 text-xs text-ink-secondary">{spec.sublabel}</dd>
             </div>
           ))}
         </dl>

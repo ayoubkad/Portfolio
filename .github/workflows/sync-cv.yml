@@ -1,0 +1,85 @@
+# Pulls the English and French CV PDFs from the private repo ayoubkad/CVs
+# and commits them here so Vercel redeploys ayoubkaddioui.dev.
+#
+# Secret (this repository): CV_SYNC_TOKEN
+# Setup, the companion workflow, and the PAT permissions: LEARN.md
+name: Sync CV from ayoubkad/CVs
+
+on:
+  repository_dispatch:
+    types: [cv-updated]
+  workflow_dispatch:
+  schedule:
+    # Daily safety net, in case the source-repo dispatch workflow is not installed.
+    - cron: "15 6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-cv
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out portfolio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download CV PDFs
+        id: download
+        env:
+          CV_SYNC_TOKEN: ${{ secrets.CV_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CV_SYNC_TOKEN}" ]; then
+            echo "::warning::CV_SYNC_TOKEN is not set, so the CV was not synced. Add the fine-grained PAT described in LEARN.md."
+            echo "status=skipped" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          download() {
+            local remote="$1"
+            local dest="$2"
+            local tmp status
+            tmp="$(mktemp)"
+            status="$(curl -sS -L -o "$tmp" -w "%{http_code}" \
+              -H "Authorization: Bearer ${CV_SYNC_TOKEN}" \
+              -H "Accept: application/vnd.github.raw" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/ayoubkad/CVs/contents/${remote}?ref=main")"
+            if [ "$status" != "200" ]; then
+              echo "Failed to download ${remote} from ayoubkad/CVs (HTTP ${status})."
+              head -c 300 "$tmp" || true
+              echo
+              exit 1
+            fi
+            if ! head -c 5 "$tmp" | grep -q '%PDF'; then
+              echo "Downloaded ${remote} is not a PDF. Refusing to replace the published CV."
+              exit 1
+            fi
+            mkdir -p "$(dirname "$dest")"
+            mv "$tmp" "$dest"
+          }
+
+          download "main.pdf" "portfolio/public/CV_final_DevOps.pdf"
+          download "main_fr.pdf" "portfolio/public/CV_fr.pdf"
+          echo "status=downloaded" >> "$GITHUB_OUTPUT"
+
+      - name: Commit updated CVs
+        if: steps.download.outputs.status == 'downloaded'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "portfolio/public/CV_final_DevOps.pdf" "portfolio/public/CV_fr.pdf"
+          if git diff --cached --quiet; then
+            echo "CV PDFs already match ayoubkad/CVs."
+            exit 0
+          fi
+          git commit -m "chore: sync CV PDFs from ayoubkad/CVs"
+          git push origin HEAD:main

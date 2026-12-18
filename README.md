@@ -8,7 +8,7 @@ student at FST Errachidia, focused on DevOps, cloud, and
 platform engineering.
 
 ## Repository Description
-- `portfolio/`: React + Vite single-page site styled with Tailwind; contact form uses EmailJS credentials from `.env`.
+- `portfolio/`: React + Vite single-page site styled with Tailwind. The contact form posts to `/api/contact` (Resend or Formspree). See `LEARN.md`.
 - `src/`: Small C/ncurses snake game built via CMake (outputs in `build/`).
 - `build/`: CMake build artifacts for the snake game; regenerate as needed.
 - See `LEARN.md` for setup, environment variables, project layout, and deployment notes.
