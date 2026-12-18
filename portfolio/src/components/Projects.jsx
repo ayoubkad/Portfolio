@@ -1,21 +1,37 @@
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Github, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { PROJECT_CATEGORIES, PROJECTS } from "../data/portfolioData";
 import ProjectDialog from "./ProjectDialog";
+import ProjectSource from "./ProjectSource";
+
+function countFor(category) {
+  if (category === "All") return PROJECTS.length;
+  return PROJECTS.filter((project) => project.categories.includes(category)).length;
+}
 
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
+  const [filterMessage, setFilterMessage] = useState("");
 
   const categoryCounts = useMemo(() => {
-    const counts = { All: PROJECTS.length };
-    PROJECT_CATEGORIES.slice(1).forEach((category) => {
-      counts[category] = PROJECTS.filter((project) =>
-        project.categories.includes(category)
-      ).length;
+    const counts = {};
+    PROJECT_CATEGORIES.forEach((category) => {
+      counts[category] = countFor(category);
     });
     return counts;
   }, []);
+
+  const selectCategory = (category) => {
+    setActiveCategory(category);
+    const count = countFor(category);
+    const noun = count === 1 ? "project" : "projects";
+    setFilterMessage(
+      category === "All"
+        ? `Showing all ${count} projects.`
+        : `Showing ${count} ${category} ${noun}.`
+    );
+  };
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === "All") return PROJECTS;
@@ -52,6 +68,9 @@ export default function Projects() {
         </div>
 
         {/* Category filter bar */}
+        <p className="visually-hidden" aria-live="polite">
+          {filterMessage}
+        </p>
         <div
           role="group"
           aria-label="Filter projects by discipline"
@@ -64,8 +83,12 @@ export default function Projects() {
                 key={category}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => setActiveCategory(category)}
-                className={`inline-flex min-h-[38px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                aria-controls="project-results"
+                aria-label={`${category}, ${categoryCounts[category]} ${
+                  categoryCounts[category] === 1 ? "project" : "projects"
+                }`}
+                onClick={() => selectCategory(category)}
+                className={`inline-flex min-h-[38px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors duration-75 ${
                   isActive
                     ? "border-accent bg-accent/10 text-ink-primary"
                     : "border-hairline bg-surface text-ink-secondary hover:border-hairline-strong hover:text-ink-primary"
@@ -84,7 +107,7 @@ export default function Projects() {
           })}
         </div>
 
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <div id="project-results" className="mt-8 grid gap-5 md:grid-cols-2">
           {filteredProjects.map((project, index) => {
             const isFeaturedWide =
               activeCategory === "All" &&
@@ -101,8 +124,15 @@ export default function Projects() {
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline/80 pb-3.5">
-                    <span className="font-mono text-[11px] text-accent">
-                      {project.primaryCategory}
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] text-accent">
+                        {project.primaryCategory}
+                      </span>
+                      {project.collaboration && (
+                        <span className="rounded border border-hairline-strong bg-canvas px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary">
+                          {project.collaboration}
+                        </span>
+                      )}
                     </span>
                     <span className="font-mono text-xs tabular-nums text-ink-muted">
                       {project.period}
@@ -162,28 +192,7 @@ export default function Projects() {
                     <span>Architecture</span>
                   </button>
 
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${
-                      project.githubStatus === "placeholder"
-                        ? "GitHub profile for"
-                        : "Source code on GitHub for"
-                    } ${project.title}`}
-                    className="group inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs text-ink-secondary transition-colors hover:text-ink-primary"
-                  >
-                    <Github aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>
-                      {project.githubStatus === "placeholder"
-                        ? project.githubLabel || "GitHub (Private)"
-                        : "GitHub"}
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="arrow-shift arrow-shift-ne h-3.5 w-3.5 text-ink-muted group-hover:text-ink-primary"
-                    />
-                  </a>
+                  <ProjectSource project={project} />
                 </div>
               </article>
             );

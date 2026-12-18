@@ -1,0 +1,40 @@
+# Ready-to-paste companion workflow for the PRIVATE repository ayoubkad/CVs.
+# Do not commit this file there under a different name: copy it to
+#   .github/workflows/notify-portfolio.yml
+# inside ayoubkad/CVs.
+#
+# It fires when main.pdf or main_fr.pdf changes on main, and asks this
+# portfolio repository to pull the new files (workflow: "Sync CV from ayoubkad/CVs").
+#
+# Secret required in ayoubkad/CVs, same PAT value as this repo's CV_SYNC_TOKEN:
+#   CV_SYNC_TOKEN
+# Permissions are documented in LEARN.md. One token covers both repositories.
+
+name: Notify portfolio of CV update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "main.pdf"
+      - "main_fr.pdf"
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch portfolio sync
+        env:
+          CV_SYNC_TOKEN: ${{ secrets.CV_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CV_SYNC_TOKEN}" ]; then
+            echo "Add the CV_SYNC_TOKEN secret to ayoubkad/CVs. See LEARN.md in ayoubkad/Portfolio."
+            exit 1
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${CV_SYNC_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/ayoubkad/Portfolio/dispatches \
+            -d '{"event_type":"cv-updated"}'
