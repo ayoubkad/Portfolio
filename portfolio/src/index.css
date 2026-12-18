@@ -2,20 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Synchronized with Figma Design System tokens ("Semantic Color" & "Scale & Radii") */
 :root {
   color-scheme: dark;
+
+  /* Surface & Border tokens */
   --bg-canvas: #090b0e;
+  --bg-canvas-rgb: 9 11 14;
+  --bg-input: #0b0e13;
+  --bg-input-rgb: 11 14 19;
   --bg-surface: #10141a;
+  --bg-surface-rgb: 16 20 26;
   --bg-surface-raised: #151b23;
+  --bg-surface-raised-rgb: 21 27 35;
   --border-hairline: #1e2530;
+  --border-hairline-rgb: 30 37 48;
   --border-strong: #2e3949;
+  --border-strong-rgb: 46 57 73;
+  --border-input: #334155;
+  --border-input-rgb: 51 65 85;
+
+  /* Typography ink tokens */
   --text-primary: #f1f5f9;
+  --text-primary-rgb: 241 245 249;
   --text-secondary: #94a3b8;
+  --text-secondary-rgb: 148 163 184;
   --text-muted: #7c8ea3;
+  --text-muted-rgb: 124 142 163;
+
+  /* Technical accent & status tokens */
   --accent: #60a5fa;
+  --accent-rgb: 96 165 250;
+  --accent-hover: #7db6fb;
+  --accent-hover-rgb: 125 182 251;
+  --accent-signal: #38bdf8;
+  --accent-signal-rgb: 56 189 248;
   --accent-soft: rgba(96, 165, 250, 0.12);
   --danger: #f87171;
+  --danger-rgb: 248 113 113;
   --success: #4ade80;
+  --success-rgb: 74 222 128;
+
+  /* Scale, Radii & Elevation tokens */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-24: 96px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-soft: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --shadow-dialog: 0 28px 80px rgba(0, 0, 0, 0.72);
+  --shadow-node-glow: 0 0 18px rgba(96, 165, 250, 0.25);
 }
 
 html {
@@ -39,6 +81,7 @@ body {
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -80,24 +123,51 @@ body {
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.55);
 }
 
-/* Once-only entrance choreography (opt-in only when reduced motion is not preferred) */
-.reveal {
-  opacity: 1;
-  translate: 0 0;
+/* GPU-safe SVG telemetry animations (disabled cleanly for prefers-reduced-motion) */
+@keyframes svg-flow-dash {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes svg-node-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.22);
+  }
+}
+
+.svg-flow-line {
+  stroke-dasharray: 6 6;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reveal {
-    opacity: 0;
-    translate: 0 12px;
-    transition:
-      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-      translate 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  .svg-flow-line {
+    animation: svg-flow-dash 2.2s linear infinite;
   }
 
-  .reveal.is-visible {
-    opacity: 1;
-    translate: 0 0;
+  .svg-flow-line-slow {
+    animation: svg-flow-dash 3.4s linear infinite;
+  }
+
+  .svg-flow-paused .svg-flow-line,
+  .svg-flow-paused .svg-flow-line-slow,
+  .svg-flow-paused .svg-pulse-dot {
+    animation-play-state: paused;
+  }
+
+  .svg-pulse-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: svg-node-pulse 2.8s ease-in-out infinite;
   }
 }
 
@@ -141,9 +211,10 @@ body {
     border-radius: inherit;
     padding: 1px;
     background: radial-gradient(
-      260px circle at var(--mx, -400px) var(--my, -400px),
-      rgba(96, 165, 250, 0.45),
-      transparent 65%
+      280px circle at var(--mx, -400px) var(--my, -400px),
+      rgba(96, 165, 250, 0.52),
+      rgba(56, 189, 248, 0.14) 38%,
+      transparent 68%
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -153,14 +224,32 @@ body {
     opacity: 0;
     pointer-events: none;
     transition: opacity 220ms ease;
+    z-index: 1;
   }
 
-  .spotlight-card:hover::before {
+  .spotlight-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      340px circle at var(--mx, -400px) var(--my, -400px),
+      rgba(96, 165, 250, 0.055),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+    z-index: 0;
+  }
+
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
     opacity: 1;
   }
 }
 
-/* Accessible tab underline indicator (never color alone; survives Forced Colors Mode) */
+/* Accessible tab styling (active indicator rendered via Framer Motion layoutId + Forced Colors fallback) */
 .arch-tab {
   position: relative;
   color: var(--text-secondary);
@@ -175,16 +264,12 @@ body {
   color: var(--text-primary);
 }
 
-.arch-tab[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px 0;
-  border-block-end: 2px solid var(--accent);
-}
-
 @media (forced-colors: active) {
   .arch-tab[aria-selected="true"]::after {
-    border-block-end-color: Highlight;
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    border-block-end: 2px solid Highlight;
   }
 }
 
@@ -192,13 +277,13 @@ body {
 dialog.project-dialog {
   margin: auto;
   padding: 0;
-  width: min(680px, calc(100vw - 2rem));
-  max-height: min(86dvh, 820px);
+  width: min(740px, calc(100vw - 1.5rem));
+  max-height: min(88dvh, 860px);
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--shadow-dialog);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 240ms;
@@ -208,7 +293,7 @@ dialog.project-dialog {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.project-dialog {
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(12px) scale(0.98);
   }
 }
 
@@ -238,7 +323,7 @@ dialog.project-dialog[open]:where(:not([data-closing])) {
 
   @starting-style {
     dialog.project-dialog[open]:where(:not([data-closing])) {
-      transform: translateY(10px) scale(0.985);
+      transform: translateY(12px) scale(0.98);
     }
   }
 }
@@ -254,7 +339,7 @@ dialog.project-dialog::backdrop {
 }
 
 dialog.project-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(4, 6, 9, 0.76);
+  background-color: rgba(4, 6, 9, 0.78);
   backdrop-filter: blur(4px);
 }
 
@@ -277,9 +362,9 @@ dialog.project-dialog[open]:where(:not([data-closing]))::backdrop {
   font-size: max(1rem, 1em);
   width: 100%;
   min-height: 46px;
-  border-radius: 8px;
-  border: 1px solid #334155;
-  background-color: #0b0e13;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-input);
+  background-color: var(--bg-input);
   padding: 0.6875rem 0.875rem;
   color: var(--text-primary);
   transition:

@@ -7,6 +7,35 @@ export const SITE_META = {
   linkedinUrl: "https://www.linkedin.com/in/ayoubkaddioui",
 };
 
+export const CV_PREVIEWS = [
+  {
+    id: "en",
+    lang: "EN",
+    label: "English CV",
+    format: "PDF Ready",
+    preview: "/assets/cv-preview-en.webp",
+    alt: "Stylized preview of Ayoub Kaddioui English DevOps and Platform Engineering resume",
+    width: 600,
+    height: 800,
+    href: "/CV_final_DevOps.pdf",
+    external: true,
+    cta: "Open PDF",
+  },
+  {
+    id: "fr",
+    lang: "FR",
+    label: "CV Français",
+    format: "PDF Ready",
+    preview: "/assets/cv-preview-fr.webp",
+    alt: "Aperçu stylisé du CV français Génie Logiciel et DevOps d'Ayoub Kaddioui",
+    width: 600,
+    height: 800,
+    href: "/CV_fr.pdf",
+    external: true,
+    cta: "Open PDF",
+  },
+];
+
 // Assembled client-side to discourage trivial static-HTML scraping
 export const CONTACT_PARTS = {
   emailUser: "contact",
@@ -202,6 +231,11 @@ export const PROJECTS = [
     period: "2026 – Present",
     primaryCategory: "DevOps & Systems",
     categories: ["DevOps & Systems", "Applied AI"],
+    image: "/assets/project-smarttijara.webp",
+    imageAlt:
+      "SmartTijara multi-service architecture schematic showing WhatsApp and Instagram webhooks flowing through API Gateway, Worker Pool, FastAPI Gemini AI service, and DevSecOps CI pipeline",
+    imageWidth: 1280,
+    imageHeight: 720,
     summary:
       "Multi-service AI commerce platform combining FastAPI AI services, an API gateway, and background workers for WhatsApp and Instagram webhook integrations, with automated GitHub Actions CI, CodeQL, and Qodana checks.",
     tags: [
@@ -233,6 +267,11 @@ export const PROJECTS = [
     period: "2025 – 2026",
     primaryCategory: "DevOps & Systems",
     categories: ["DevOps & Systems"],
+    image: "/assets/project-in-memory-db.webp",
+    imageAlt:
+      "Custom In-Memory Database Engine diagram showing Hash Table O(1) lookup, Binary Search Tree O(log N) indexing, Undo/Redo stack, and binary disk serialization",
+    imageWidth: 1280,
+    imageHeight: 720,
     summary:
       "In-memory storage engine written in C implementing hash tables and binary search trees for O(1) to O(log N) operations, binary disk persistence, undo/redo recovery, and automated CMake + GitHub Actions CI.",
     tags: ["C", "CMake", "GitHub Actions", "Linux", "Hash Tables", "BST"],
@@ -255,6 +294,11 @@ export const PROJECTS = [
     period: "2026 – Present",
     primaryCategory: "Software Engineering",
     categories: ["Software Engineering"],
+    image: "/assets/project-e-wallet-backend.webp",
+    imageAlt:
+      "E-Wallet Backend schematic displaying idempotency key guard, monetary validation, transactional commit flow, and append-only double-entry ledger table",
+    imageWidth: 1280,
+    imageHeight: 720,
     summary:
       "Account and transaction backend in Java and Spring Boot featuring strict monetary validation, relational ledger modeling, and idempotency patterns for reliable financial request processing.",
     tags: ["Java", "Spring Boot", "JPA/Hibernate", "REST APIs", "SQL"],
@@ -279,6 +323,11 @@ export const PROJECTS = [
     primaryCategory: "Applied AI",
     categories: ["Applied AI"],
     collaboration: "Team project",
+    image: "/assets/project-turath-ai.webp",
+    imageAlt:
+      "TURATH.ai pipeline schematic showing Hassani dataset curation, LoRA/DoRA fine-tuning of LLaMA 3.1 via MLX, ChromaDB recall, Stage 2 re-ranking, and FastAPI response",
+    imageWidth: 1280,
+    imageHeight: 720,
     summary:
       "Cultural heritage AI system preserving Hassani knowledge through dataset-preparation and LoRA/DoRA fine-tuning workflows for LLaMA 3.1, paired with two-stage ChromaDB retrieval and re-ranking services.",
     tags: ["Python", "LLaMA 3.1", "MLX", "FastAPI", "Hugging Face", "ChromaDB"],
@@ -301,6 +350,11 @@ export const PROJECTS = [
     period: "2024 – 2025",
     primaryCategory: "Software Engineering",
     categories: ["Software Engineering"],
+    image: "/assets/project-decentralized-library.webp",
+    imageAlt:
+      "Decentralized Library DApp architecture showing React and Web3.js MetaMask client connected to Solidity smart contracts and IPFS content-addressed asset pinning",
+    imageWidth: 1280,
+    imageHeight: 720,
     summary:
       "Full-stack Ethereum decentralized library application (B.Sc. PFE) implementing role management, borrower reputation scoring, 7-day lending logic, MetaMask authentication, and IPFS asset hosting.",
     tags: ["React", "Solidity", "Ethereum", "Web3.js", "IPFS", "Truffle"],

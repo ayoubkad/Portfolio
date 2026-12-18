@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -74,6 +75,7 @@ export default function Contact() {
   const emailRef = useRef(null);
   const messageRef = useRef(null);
   const announceTimerRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
 
   // Assemble direct contact strings at runtime rather than raw static markup
   const directEmail = useMemo(
@@ -263,7 +265,13 @@ export default function Contact() {
           {announcement}
         </div>
 
-        <div className="reveal max-w-2xl" data-reveal>
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-2xl"
+        >
           <p className="font-mono text-xs text-ink-muted">
             <span className="text-accent">05</span> / Contact
           </p>
@@ -277,11 +285,17 @@ export default function Contact() {
               ? "Reach out via the protected direct channels below or send a message through the form."
               : "Reach out via the protected direct channels below."}
           </p>
-        </div>
+        </motion.div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
           {/* Protected direct channels with copy-to-clipboard */}
-          <div className="reveal space-y-4" data-reveal>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-4"
+          >
             <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
               {/* Email row */}
               <div className="p-4 sm:p-5">
@@ -427,12 +441,18 @@ export default function Contact() {
                 />
               </a>
             </div>
-          </div>
+          </motion.div>
 
-          <div
-            className="reveal rounded-xl border border-hairline bg-surface p-6"
-            data-reveal
-            style={{ transitionDelay: "80ms" }}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{
+              duration: 0.5,
+              delay: 0.08,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="rounded-xl border border-hairline bg-surface p-6"
             aria-busy={delivery === "unknown"}
           >
           {delivery === "ready" ? (
@@ -619,12 +639,12 @@ export default function Contact() {
                   className="mt-6 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md bg-ink-primary px-4 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-white"
                 >
                   <Mail aria-hidden="true" className="h-4 w-4" />
-                <span>Open mail app</span>
-              </a>
+                  <span>Open mail app</span>
+                </a>
               )}
             </div>
           )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

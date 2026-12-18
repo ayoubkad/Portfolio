@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef } from "react";
 import { Layers, Scale, X } from "lucide-react";
+import ArchitectureDiagram from "./ArchitectureDiagram";
 import ProjectSource from "./ProjectSource";
 
 let cachedDisplayTransitionSupport;
@@ -91,7 +92,6 @@ export default function ProjectDialog({ project, onClose }) {
       onClose();
     };
 
-    // Route native close requests (Esc, closedby light dismiss) through exit helper
     const handleCancel = (event) => {
       if (!supportsTopLayerExit()) {
         event.preventDefault();
@@ -102,7 +102,6 @@ export default function ProjectDialog({ project, onClose }) {
     dialog.addEventListener("close", handleClose);
     dialog.addEventListener("cancel", handleCancel);
 
-    // Fallback light-dismiss for browsers without HTMLDialogElement.prototype.closedBy (e.g. Safari)
     let cleanupBackdropFallback;
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const isOutside = (event) => {
@@ -185,6 +184,9 @@ export default function ProjectDialog({ project, onClose }) {
           </div>
 
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-4">
+            {/* Interactive SVG Topology Diagram */}
+            <ArchitectureDiagram topologyKey={project.id} compact />
+
             <p className="text-sm leading-relaxed text-ink-secondary">
               {project.summary}
             </p>
