@@ -53,7 +53,7 @@ If neither option is complete, `GET /api/contact` returns `{ "configured": false
 - `api/contact.js` and `server/contact.js`: Vercel serverless handler. Resend or Formspree, shared with the Vite dev server.
 - `src/components/*`: hero/about/stack/projects/footer + scroll-to-top.
 - `index.css` + `tailwind.config.js`: global styles and design tokens.
-- `public/`: static assets (favicons, CV, Open Graph image). `CV_final_DevOps.pdf` is the public English CV URL. `CV_fr.pdf` is filled in by the CV sync workflow.
+- `public/`: static assets (favicons, CV, Open Graph image). `CV_en.pdf` is the public English CV URL. `CV_fr.pdf` is the public French CV URL. Both PDFs are filled in by the CV sync workflow.
 
 ## NPM Scripts
 ```bash
@@ -81,7 +81,7 @@ Ayoub edits LaTeX CVs in the private repository `ayoubkad/CVs` (`main_en.pdf` En
 
 | Source file | Published URL |
 | --- | --- |
-| `main_en.pdf` | `https://ayoubkaddioui.dev/CV_final_DevOps.pdf` (existing links keep working) |
+| `main_en.pdf` | `https://ayoubkaddioui.dev/CV_en.pdf` |
 | `main_fr.pdf` | `https://ayoubkaddioui.dev/CV_fr.pdf` |
 
 Workflow in this repo: `.github/workflows/sync-cv.yml`. It runs on `repository_dispatch` (`cv-updated`), `workflow_dispatch`, and every day at 06:15 UTC. When a PDF changes it commits to `main`, which redeploys the Vercel project. The PDFs are cached for one hour (`must-revalidate`) so a new deploy is picked up without a year-long browser cache.

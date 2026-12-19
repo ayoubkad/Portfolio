@@ -2,7 +2,7 @@ export const SITE_META = {
   name: "Ayoub Kaddioui",
   domain: "ayoubkaddioui.dev",
   location: "Oued Zem, Morocco",
-  cvUrl: "/CV_final_DevOps.pdf",
+  cvUrl: "/CV_en.pdf",
   githubUrl: "https://github.com/ayoubkad",
   linkedinUrl: "https://www.linkedin.com/in/ayoubkaddioui",
 };
@@ -17,7 +17,7 @@ export const CV_PREVIEWS = [
     alt: "Stylized preview of Ayoub Kaddioui English DevOps and Platform Engineering resume",
     width: 600,
     height: 800,
-    href: "/CV_final_DevOps.pdf",
+    href: "/CV_en.pdf",
     external: true,
     cta: "Open PDF",
   },
