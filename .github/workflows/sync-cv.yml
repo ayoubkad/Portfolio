@@ -66,7 +66,7 @@ jobs:
             mv "$tmp" "$dest"
           }
 
-          download "main.pdf" "portfolio/public/CV_final_DevOps.pdf"
+          download "main_en.pdf" "portfolio/public/CV_final_DevOps.pdf"
           download "main_fr.pdf" "portfolio/public/CV_fr.pdf"
           echo "status=downloaded" >> "$GITHUB_OUTPUT"
 
