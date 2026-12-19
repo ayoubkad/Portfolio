@@ -77,11 +77,11 @@ npm run preview  # serve the built app locally
 
 ## CV sync from `ayoubkad/CVs`
 
-Ayoub edits LaTeX CVs in the private repository `ayoubkad/CVs` (`main.pdf` English, `main_fr.pdf` French). This portfolio publishes them without a manual copy:
+Ayoub edits LaTeX CVs in the private repository `ayoubkad/CVs` (`main_en.pdf` English, `main_fr.pdf` French). This portfolio publishes them without a manual copy:
 
 | Source file | Published URL |
 | --- | --- |
-| `main.pdf` | `https://ayoubkaddioui.dev/CV_final_DevOps.pdf` (existing links keep working) |
+| `main_en.pdf` | `https://ayoubkaddioui.dev/CV_final_DevOps.pdf` (existing links keep working) |
 | `main_fr.pdf` | `https://ayoubkaddioui.dev/CV_fr.pdf` |
 
 Workflow in this repo: `.github/workflows/sync-cv.yml`. It runs on `repository_dispatch` (`cv-updated`), `workflow_dispatch`, and every day at 06:15 UTC. When a PDF changes it commits to `main`, which redeploys the Vercel project. The PDFs are cached for one hour (`must-revalidate`) so a new deploy is picked up without a year-long browser cache.
@@ -112,7 +112,7 @@ Copy `.github/cv-sync-trigger.yml` from this repository into the private CV repo
 .github/workflows/notify-portfolio.yml
 ```
 
-A push to `main` that changes `main.pdf` or `main_fr.pdf` then dispatches `cv-updated` here. Until that file is in place, use Actions → “Sync CV from ayoubkad/CVs” → Run workflow, or wait for the daily schedule.
+A push to `main` that changes `main_en.pdf` or `main_fr.pdf` then dispatches `cv-updated` here. Until that file is in place, use Actions → “Sync CV from ayoubkad/CVs” → Run workflow, or wait for the daily schedule.
 
 If `main` is protected, allow GitHub Actions to push to it (or the sync commit will be rejected). The job warns and exits cleanly when `CV_SYNC_TOKEN` is missing, and fails if the token is set but the download is not a PDF.
 
